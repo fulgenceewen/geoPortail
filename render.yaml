@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: geoportail-abobo
+    runtime: docker
+    repo: https://github.com/fulgenceewen/geoPortail
+    branch: main
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: geoportail-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: SUPERADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: AGENT_PASSWORD
+        sync: false
+
+databases:
+  - name: geoportail-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: 15
