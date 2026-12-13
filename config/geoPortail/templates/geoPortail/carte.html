@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Géoportail ISE — Abobo</title>
+  {% load static %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="{% static 'geoPortail/css/carte.css' %}">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div id="sidebar-header">
+      <div id="logo-title">
+        <span id="logo-icon">🗺️</span>
+        <div>
+          <div id="app-title">Géoportail ISE</div>
+          <div id="app-subtitle">Commune d'Abobo · Abidjan</div>
+        </div>
+      </div>
+      <div id="user-bar">
+        <div id="user-info"></div>
+        <div id="user-buttons">
+          <a id="btn-login"  href="/login/"  class="user-btn" style="display:none">🔐 Connexion</a>
+          <a id="btn-logout" href="/logout/" class="user-btn danger" style="display:none">↩ Déco.</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compteurs -->
+    <div id="stats-row"></div>
+
+    <!-- Recherche -->
+    <div class="sidebar-section">
+      <div class="section-label">RECHERCHE</div>
+      <div id="search-box">
+        <input type="text" id="search-input" placeholder="Rechercher par nom…" autocomplete="off">
+        <button id="search-clear" title="Effacer">✕</button>
+      </div>
+      <div id="search-results"></div>
+    </div>
+
+    <!-- Filtre quartier -->
+    <div class="sidebar-section">
+      <div class="section-label">QUARTIER</div>
+      <select id="quartier-select">
+        <option value="">— Tous les quartiers —</option>
+      </select>
+    </div>
+
+    <!-- Filtres couches -->
+    <div class="sidebar-section">
+      <div class="section-label">COUCHES</div>
+      <div id="layer-controls"></div>
+    </div>
+
+    <!-- Outils -->
+    <div class="sidebar-section">
+      <div class="section-label">OUTILS</div>
+      <div id="tools-row">
+        <button class="tool-btn" id="btn-mesure" title="Mesurer une distance">
+          📏 Mesurer distance
+        </button>
+        <button class="tool-btn" id="btn-print" title="Imprimer la carte">
+          🖨️ Imprimer
+        </button>
+        <button class="tool-btn" id="btn-export-png" title="Exporter en PNG">
+          🖼️ Exporter PNG
+        </button>
+        <button class="tool-btn" id="btn-export-geojson" title="Télécharger GeoJSON">
+          📥 Export GeoJSON
+        </button>
+        <button class="tool-btn" id="btn-export-csv" title="Télécharger CSV">
+          📊 Export CSV
+        </button>
+      </div>
+      <div id="export-select" style="display:none">
+        <select id="export-couche-select">
+          <option value="ecole">Écoles</option>
+          <option value="centre_sante">Centres de santé</option>
+          <option value="marche">Marchés</option>
+          <option value="transport">Transports</option>
+          <option value="sport">Sports</option>
+          <option value="administration">Administrations</option>
+          <option value="securite">Sécurités</option>
+        </select>
+        <button class="tool-btn" id="btn-export-confirm">⬇️ Télécharger</button>
+        <button class="tool-btn danger" id="btn-export-cancel">✕ Annuler</button>
+      </div>
+      <div id="mesure-panel" style="display:none">
+        <div id="mesure-info">Cliquez sur la carte pour mesurer</div>
+        <button class="tool-btn danger" id="btn-mesure-stop">✕ Terminer</button>
+      </div>
+    </div>
+
+    <!-- Analyses spatiales -->
+    <div class="sidebar-section">
+      <div class="section-label">ANALYSES SPATIALES</div>
+      <button class="tool-btn" id="btn-analyses">📊 Afficher les analyses</button>
+      <div id="analyses-panel" style="display:none">
+
+        <!-- Densité par quartier -->
+        <div class="analyse-bloc">
+          <div class="analyse-titre">Densité d'équipements par quartier</div>
+          <div class="analyse-sous">Ratio pour 1 000 habitants (RGPH 2021)</div>
+          <table id="tbl-quartier" class="analyse-table">
+            <thead>
+              <tr>
+                <th>Quartier</th>
+                <th>Population</th>
+                <th>Total</th>
+                <th>Ratio/1000</th>
+                <th>🏫</th>
+                <th>🏥</th>
+                <th>🛒</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- Zones d'influence -->
+        <div class="analyse-bloc">
+          <div class="analyse-titre">Zones d'influence (buffers)</div>
+          <div class="analyse-sous">Écoles : 500 m · Centres de santé : 1 km</div>
+          <div id="buffer-info" class="buffer-meta"></div>
+          <button class="tool-btn danger" id="btn-clear-buffers">✕ Masquer les buffers</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Fiche infrastructure -->
+    <div id="fiche-panel" class="sidebar-section" style="display:none">
+      <div class="section-label">FICHE DÉTAILLÉE</div>
+      <div id="fiche-content"></div>
+    </div>
+
+    <!-- Crédit auteur -->
+    <div id="sidebar-footer">
+      <div class="footer-line">Conçu par</div>
+      <div class="footer-name">KOFFI Kpo N'Gboli Fulgence</div>
+      <div class="footer-line">Master II IASIG · SPOT-SIG CI · 2027</div>
+    </div>
+  </aside>
+
+  <!-- CARTE -->
+  <div id="map"></div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'geoPortail/js/carte.js' %}"></script>
+<script>
+// Légende Leaflet
+const legend = L.control({ position: 'bottomright' });
+legend.onAdd = function() {
+  const div = L.DomUtil.create('div', 'map-legend');
+  div.innerHTML = '<div class="legend-title">🗺️ Légende</div>';
+  COUCHES.forEach(c => {
+    div.innerHTML += `
+      <div class="legend-item">
+        <span class="legend-dot" style="background:${c.color}"></span>
+        <span class="legend-emoji">${c.emoji}</span>
+        <span class="legend-label">${c.label}</span>
+      </div>`;
+  });
+  return div;
+};
+legend.addTo(map);
+</script>
+</body>
+</html>

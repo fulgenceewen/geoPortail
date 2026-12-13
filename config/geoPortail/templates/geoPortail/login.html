@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Géoportail ISE Abobo</title>
+  {% load static %}
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a1a0f;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: #0d2016;
+      border: 1px solid #009A44;
+      border-radius: 12px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.5);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .login-icon { font-size: 42px; margin-bottom: 10px; }
+    .login-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .login-subtitle {
+      font-size: 12px;
+      color: #5a9970;
+    }
+    .flag-bar {
+      display: flex;
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .flag-bar span { flex: 1; }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #F77F00;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 6px;
+    }
+    input[type=text], input[type=password] {
+      width: 100%;
+      padding: 10px 12px;
+      background: #122b1a;
+      border: 1px solid #1a4028;
+      border-radius: 7px;
+      color: #e8f5e9;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color .15s;
+    }
+    input:focus { border-color: #F77F00; }
+    .btn-login {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #F77F00, #009A44);
+      border: none;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s;
+      margin-top: 4px;
+    }
+    .btn-login:hover { opacity: .9; }
+    .error-msg {
+      background: rgba(255,80,80,.1);
+      border: 1px solid rgba(255,80,80,.3);
+      color: #ff8fa8;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .public-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: #5a9970;
+    }
+    .public-link a {
+      color: #009A44;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .public-link a:hover { color: #F77F00; }
+    .roles-info {
+      margin-top: 20px;
+      border-top: 1px solid #1a4028;
+      padding-top: 16px;
+    }
+    .role-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #5a9970;
+      margin-bottom: 6px;
+    }
+    .role-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+<div class="login-card">
+  <div class="login-header">
+    <div class="login-icon">🗺️</div>
+    <div class="login-title">Géoportail ISE Abobo</div>
+    <div class="login-subtitle">Espace réservé aux agents et administrateurs</div>
+  </div>
+  <div class="flag-bar">
+    <span style="background:#F77F00"></span>
+    <span style="background:#FFFFFF"></span>
+    <span style="background:#009A44"></span>
+  </div>
+
+  {% if form.errors %}
+  <div class="error-msg">Identifiant ou mot de passe incorrect.</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="username">Identifiant</label>
+    <input type="text" id="username" name="username" autofocus>
+    <label for="password">Mot de passe</label>
+    <input type="password" id="password" name="password">
+    <button type="submit" class="btn-login">Se connecter</button>
+  </form>
+
+  <div class="public-link">
+    <a href="{% url 'carte' %}">← Accès public (sans connexion)</a>
+  </div>
+
+  <div class="roles-info">
+    <div class="role-item">
+      <span class="role-dot" style="background:#5de89a"></span>
+      Grand public — consultation libre, sans compte
+    </div>
+    <div class="role-item">
+      <span class="role-dot" style="background:#F77F00"></span>
+      Agent mairie — ajout et modification des données
+    </div>
+    <div class="role-item">
+      <span class="role-dot" style="background:#2196F3"></span>
+      Administrateur — gestion complète + utilisateurs
+    </div>
+  </div>
+</div>
+</body>
+</html>

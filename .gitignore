@@ -1,0 +1,45 @@
+# Environnement virtuel
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+staticfiles/
+media/
+
+# Données sensibles — NE JAMAIS pousser sur GitHub
+*.env
+.env
+config/.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Migrations (garder les fichiers de migration)
+# config/geoPortail/migrations/*.py  ← NE PAS ignorer
+
+# Données terrain (fichiers lourds)
+*.gpkg
+*.shp
+*.dbf
+*.shx
+*.prj
+*.qgs~
