@@ -530,6 +530,75 @@ function clearBuffers() {
 document.getElementById('btn-analyses').addEventListener('click', toggleAnalyses);
 document.getElementById('btn-clear-buffers').addEventListener('click', clearBuffers);
 
+// ── Couches WMS GeoServer ─────────────────────────────────────────────────────
+const GS_URL  = 'http://localhost:8080/geoserver/abobo/wms';
+const WMS_COUCHES = [
+  { id: 'wms_ecoles',          layer: 'abobo:geoPortail_ecole',          label: '🏫 Écoles (WMS)',          color: '#2196F3' },
+  { id: 'wms_santes',          layer: 'abobo:geoPortail_centresante',    label: '🏥 Santé (WMS)',            color: '#F44336' },
+  { id: 'wms_marches',         layer: 'abobo:geoPortail_marche',         label: '🛒 Commerce (WMS)',         color: '#FFC107' },
+  { id: 'wms_transports',      layer: 'abobo:geoPortail_transport',      label: '🚌 Transport (WMS)',        color: '#4CAF50' },
+  { id: 'wms_sports',          layer: 'abobo:geoPortail_sport',          label: '⚽ Sport (WMS)',            color: '#FF9800' },
+  { id: 'wms_administrations', layer: 'abobo:geoPortail_administration', label: '🏛️ Administration (WMS)',  color: '#9C27B0' },
+  { id: 'wms_securites',       layer: 'abobo:geoPortail_securite',       label: '🚔 Sécurité (WMS)',        color: '#607D8B' },
+];
+
+const wmsLayers = {};
+
+function buildWmsControls() {
+  const container = document.getElementById('wms-controls');
+
+  // Bouton Toutes WMS
+  const btnAll = document.createElement('button');
+  btnAll.className = 'layer-btn';
+  btnAll.innerHTML = `<span class="layer-dot" style="background:linear-gradient(135deg,#F77F00,#009A44)"></span>
+    <span class="layer-name">Toutes les couches</span>`;
+  btnAll.addEventListener('click', () => {
+    WMS_COUCHES.forEach(c => {
+      if (!wmsLayers[c.id]) addWmsLayer(c);
+      else removeWmsLayer(c);
+    });
+  });
+  container.appendChild(btnAll);
+
+  WMS_COUCHES.forEach(c => {
+    const btn = document.createElement('button');
+    btn.id = 'wms-btn-' + c.id;
+    btn.className = 'layer-btn';
+    btn.style.setProperty('--color', c.color);
+    btn.innerHTML = `<span class="layer-dot" style="background:${c.color}"></span>
+      <span class="layer-name" style="font-size:11px;">${c.label}</span>`;
+    btn.addEventListener('click', () => {
+      if (wmsLayers[c.id]) removeWmsLayer(c);
+      else addWmsLayer(c);
+    });
+    container.appendChild(btn);
+  });
+}
+
+function addWmsLayer(c) {
+  const wmsLayer = L.tileLayer.wms(GS_URL, {
+    layers:      c.layer,
+    format:      'image/png',
+    transparent: true,
+    version:     '1.1.1',
+    opacity:     0.85,
+    attribution: 'GeoServer — Abobo ISE',
+  });
+  wmsLayer.addTo(map);
+  wmsLayers[c.id] = wmsLayer;
+  const btn = document.getElementById('wms-btn-' + c.id);
+  if (btn) btn.classList.add('active');
+}
+
+function removeWmsLayer(c) {
+  if (wmsLayers[c.id]) {
+    map.removeLayer(wmsLayers[c.id]);
+    delete wmsLayers[c.id];
+  }
+  const btn = document.getElementById('wms-btn-' + c.id);
+  if (btn) btn.classList.remove('active');
+}
+
 // ── Gestion utilisateur / rôles ───────────────────────────────────────────────
 const ROLES_LABELS = {
   superadmin:    { label: '👑 Super Admin',    color: '#fff' },
@@ -571,6 +640,7 @@ async function loadProfil() {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 buildLayerControls();
+buildWmsControls();
 updateStats();
 COUCHES.forEach(loadCouche);
 loadProfil();
