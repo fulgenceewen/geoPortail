@@ -644,3 +644,38 @@ buildWmsControls();
 updateStats();
 COUCHES.forEach(loadCouche);
 loadProfil();
+
+// ── Hamburger sidebar (mobile) ────────────────────────────────────────────────
+(function () {
+  const toggle  = document.getElementById('sidebar-toggle');
+  const sidebar = document.getElementById('sidebar');
+  if (!toggle || !sidebar) return;
+
+  // Crée l'overlay
+  const overlay = document.createElement('div');
+  overlay.id = 'sidebar-overlay';
+  document.body.appendChild(overlay);
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('visible');
+    toggle.innerHTML = '&times;';
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('visible');
+    toggle.innerHTML = '&#9776;';
+  }
+
+  toggle.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+  overlay.addEventListener('click', closeSidebar);
+
+  // Ferme sidebar après clic sur un bouton (mobile)
+  sidebar.querySelectorAll('.layer-btn, .filtre-btn, #btn-analyses').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.innerWidth <= 768) closeSidebar();
+    });
+  });
+})();
