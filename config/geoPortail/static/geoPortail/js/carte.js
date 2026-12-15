@@ -20,6 +20,9 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
 }).addTo(map);
 
+// Échelle graphique (m / km) — position bas gauche
+L.control.scale({ imperial: false, maxWidth: 150, position: 'bottomleft' }).addTo(map);
+
 // ── État ──────────────────────────────────────────────────────────────────────
 const layers   = {};   // id → L.GeoJSON
 const active   = {};   // id → bool
