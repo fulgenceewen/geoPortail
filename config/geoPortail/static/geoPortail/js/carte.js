@@ -23,6 +23,44 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 // Échelle graphique (m / km) — position bas gauche
 L.control.scale({ imperial: false, maxWidth: 150, position: 'bottomleft' }).addTo(map);
 
+// ── Nord cartographique ───────────────────────────────────────────────────────
+const NordControl = L.Control.extend({
+  options: { position: 'bottomright' },
+  onAdd: function() {
+    const div = L.DomUtil.create('div', 'nord-rose');
+    div.innerHTML = `
+      <svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="21" fill="rgba(13,32,22,0.88)" stroke="#009A44" stroke-width="1.5"/>
+        <polygon points="22,4 26,20 22,18 18,20" fill="#F77F00"/>
+        <polygon points="22,40 18,24 22,26 26,24" fill="#fff" opacity=".7"/>
+        <line x1="22" y1="4" x2="22" y2="40" stroke="#444" stroke-width=".5"/>
+        <line x1="4"  y1="22" x2="40" y2="22" stroke="#444" stroke-width=".5"/>
+        <text x="22" y="13" text-anchor="middle" fill="#F77F00" font-size="7" font-weight="bold" font-family="Arial">N</text>
+      </svg>`;
+    div.title = 'Nord';
+    return div;
+  }
+});
+new NordControl().addTo(map);
+
+// ── Coordonnées du curseur ────────────────────────────────────────────────────
+const CoordsControl = L.Control.extend({
+  options: { position: 'bottomleft' },
+  onAdd: function() {
+    this._div = L.DomUtil.create('div', 'coords-box');
+    this._div.innerHTML = 'Lat: — | Lng: —';
+    return this._div;
+  },
+  update: function(lat, lng) {
+    this._div.innerHTML = `Lat: ${lat.toFixed(5)} | Lng: ${lng.toFixed(5)}`;
+  }
+});
+const coordsCtrl = new CoordsControl();
+coordsCtrl.addTo(map);
+map.on('mousemove', function(e) {
+  coordsCtrl.update(e.latlng.lat, e.latlng.lng);
+});
+
 // ── État ──────────────────────────────────────────────────────────────────────
 const layers   = {};   // id → L.GeoJSON
 const active   = {};   // id → bool
