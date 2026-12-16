@@ -137,15 +137,16 @@ async function loadCouche(couche) {
         const etatTxt = p.etat_infra || p.etat_voirie || '—';
         const etatColor = etatCls === 'etat-bon' ? '#5de89a' : etatCls === 'etat-degrade' ? '#ff8fa8' : '#ccc';
         const popupContent = `
-          <div style="font-family:'Segoe UI',sans-serif;min-width:180px;">
-            <div style="font-weight:700;font-size:14px;margin-bottom:4px;color:#1a3822;">${p.nom || '—'}</div>
-            <div style="font-size:12px;color:#555;margin-bottom:6px;">${couche.emoji} ${couche.label}</div>
-            <div style="font-size:12px;margin-bottom:3px;">
-              <span style="color:#888;">État : </span>
-              <span style="color:${etatColor};font-weight:600;">${etatTxt}</span>
+          <div class="popup-card">
+            <div class="popup-emoji">${couche.emoji}</div>
+            <div class="popup-nom">${p.nom || '—'}</div>
+            <div class="popup-cat">${couche.label}</div>
+            <div class="popup-row">
+              <span>État</span>
+              <span class="${etatCls}">${etatTxt}</span>
             </div>
-            ${p.quartier ? `<div style="font-size:12px;"><span style="color:#888;">Quartier : </span>${p.quartier}</div>` : ''}
-            ${p.observations ? `<div style="font-size:11px;color:#666;margin-top:5px;font-style:italic;">${p.observations}</div>` : ''}
+            ${p.quartier ? `<div class="popup-row"><span>Quartier</span><span>${p.quartier}</span></div>` : ''}
+            ${p.observations ? `<div class="fiche-obs" style="margin-top:8px">${p.observations}</div>` : ''}
           </div>`;
         layer.bindPopup(popupContent, { maxWidth: 260 });
         layer.on('mouseover', function() { this.openPopup(); });
