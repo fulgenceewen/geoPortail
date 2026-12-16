@@ -23,10 +23,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+COPY start.sh /app/start.sh
+RUN chmod +x /app/start.sh
+
 EXPOSE 8000
-CMD cd config && \
-    python manage.py migrate --noinput && \
-    python manage.py collectstatic --noinput && \
-    python manage.py setup_railway && \
-    python manage.py loaddata geoPortail/fixtures/donnees_abobo.json && \
-    gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 120
+CMD ["/app/start.sh"]
